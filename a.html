@@ -1,0 +1,1448 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>المحاسبة اليومية وسجل الأداء الأسبوعي</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, sans-serif;
+            user-select: none;
+        }
+
+        body {
+            background: radial-gradient(circle at top, #152033 0%, #0b0f17 55%, #070a10 100%);
+            color: #d6dde8;
+            padding: 40px 20px;
+            display: flex;
+            justify-content: center;
+            min-height: 100vh;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 740px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .header h1 {
+            font-size: 27px;
+            font-weight: bold;
+            color: #f3f6fb;
+            letter-spacing: 0.2px;
+            margin-bottom: 8px;
+        }
+
+        .header h1::after {
+            content: "";
+            display: block;
+            width: 64px;
+            height: 3px;
+            margin: 10px auto 0;
+            border-radius: 999px;
+            background: linear-gradient(90deg, #e5b84b, #38bdf8);
+        }
+
+        .header .date-display {
+            font-size: 14px;
+            color: #9aa8bd;
+            margin-bottom: 18px;
+        }
+
+        .controls-row {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .date-container {
+            position: relative;
+            display: inline-block;
+        }
+
+        .date-dropdown-btn {
+            background: linear-gradient(180deg, #1a2436, #131b29);
+            border: 1px solid #2b3a54;
+            color: #e6edf7;
+            padding: 10px 18px;
+            border-radius: 10px;
+            font-size: 13px;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: 0.2s;
+            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
+        }
+
+        .date-dropdown-btn:hover {
+            border-color: #e5b84b;
+            background: #1e2a3f;
+        }
+
+        .date-menu {
+            display: none;
+            position: absolute;
+            top: 115%;
+            left: 50%;
+            transform: translateX(-50%);
+            background-color: #121926;
+            border: 1px solid #2b3a54;
+            border-radius: 12px;
+            padding: 12px;
+            width: 235px;
+            box-shadow: 0 14px 32px rgba(0, 0, 0, 0.6);
+            z-index: 100;
+        }
+
+        .date-menu.show { display: block; }
+
+        .menu-btn {
+            display: block;
+            width: 100%;
+            background-color: #192334;
+            color: #dce5f2;
+            border: 1px solid #2a3952;
+            padding: 10px;
+            margin-bottom: 8px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 13px;
+            transition: 0.2s;
+        }
+
+        .menu-btn:hover {
+            background-color: #24324a;
+            border-color: #4f6b96;
+        }
+
+        .menu-input-wrapper {
+            border-top: 1px solid #25334a;
+            padding-top: 10px;
+            text-align: center;
+        }
+
+        .menu-input-wrapper label {
+            font-size: 12px;
+            color: #9aa8bd;
+            display: block;
+            margin-bottom: 6px;
+        }
+
+        .custom-date-input {
+            background-color: #0d131d;
+            color: #f3f6fb;
+            border: 1px solid #2c3c57;
+            padding: 8px;
+            border-radius: 8px;
+            width: 100%;
+            text-align: center;
+        }
+
+        .progress-section {
+            background: linear-gradient(180deg, #131c2c, #0f1623);
+            border: 1px solid #26354d;
+            border-radius: 12px;
+            padding: 18px 20px;
+            margin-bottom: 25px;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+        }
+
+        .progress-header {
+            display: flex;
+            justify-content: space-between;
+            font-size: 14px;
+            margin-bottom: 12px;
+            color: #a8b6cb;
+        }
+
+        .progress-meta {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .progress-points { font-size: 12px; color: #e5b84b; font-weight: 600; }
+        .progress-percentage { color: #38bdf8; font-weight: bold; }
+
+        .progress-bar-container {
+            background-color: #1d283b;
+            border-radius: 999px;
+            height: 12px;
+            overflow: hidden;
+        }
+
+        .main-progress-bar {
+            background: linear-gradient(90deg, #15803d, #22c55e);
+            height: 100%;
+            width: 0%;
+            transition: width 0.35s ease;
+            border-radius: 999px;
+        }
+
+        .section-card {
+            background: linear-gradient(180deg, #121a29, #0e1420);
+            border: 1px solid #243249;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 22px;
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.22);
+        }
+
+        .section-title {
+            font-size: 15px;
+            color: #e5b84b;
+            text-align: right;
+            margin-bottom: 15px;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .section-title::before {
+            content: "";
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #38bdf8;
+            display: inline-block;
+        }
+
+        .cards-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+        }
+
+        .task-card {
+            border-radius: 10px;
+            padding: 15px 10px;
+            text-align: center;
+            cursor: pointer;
+            transition: 0.2s;
+            background: linear-gradient(180deg, #182234, #131c2b);
+            border: 1px solid #283852;
+        }
+
+        .task-card:hover {
+            transform: translateY(-2px);
+            border-color: #4b6894;
+            background: linear-gradient(180deg, #1f2c42, #172235);
+        }
+
+        .task-card[data-has-page="true"]::after {
+            content: " 📖";
+            font-size: 11px;
+        }
+
+        .task-card.completed {
+            background: linear-gradient(180deg, #1f9d55, #157347) !important;
+            border-color: #34d399 !important;
+            box-shadow: 0 6px 16px rgba(21, 128, 61, 0.35);
+        }
+
+        .task-card.completed .task-name,
+        .task-card.completed .task-points { color: #f4fbf7 !important; }
+
+        .task-name { font-size: 13px; color: #e2e8f0; margin-bottom: 8px; font-weight: 500; }
+        .task-points { font-size: 11px; color: #e5b84b; font-weight: 600; }
+
+        .notes-card {
+            margin-top: 20px;
+            padding: 20px;
+            border-radius: 12px;
+            background: linear-gradient(180deg, #121a29, #0e1420);
+            border: 1px solid #243249;
+        }
+
+        .notes-card textarea {
+            width: 100%;
+            height: 76px;
+            border: 1px solid #283852;
+            border-radius: 10px;
+            padding: 10px 12px;
+            resize: none;
+            margin-bottom: 10px;
+            background: #0b1019;
+            color: #eef3fa;
+            user-select: text;
+            transition: 0.2s;
+        }
+
+        .notes-card textarea:focus {
+            outline: none;
+            border-color: #38bdf8;
+        }
+
+        .notes-card textarea:last-child { margin-bottom: 0; }
+
+        .history-section {
+            background: linear-gradient(180deg, #121a29, #0e1420);
+            border: 1px solid #243249;
+            border-radius: 12px;
+            padding: 20px;
+            margin-top: 30px;
+        }
+
+        .history-title { font-size: 15px; color: #e5b84b; margin-bottom: 20px; font-weight: bold; }
+        .history-list { display: flex; flex-direction: column; gap: 12px; }
+        .history-item {
+            background: #172133;
+            border: 1px solid #263650;
+            border-radius: 10px;
+            padding: 12px 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .history-item:hover { border-color: #4b6894; }
+        .history-item.is-today {
+            border-color: #e5b84b;
+            background: #1d293f;
+        }
+        .history-date { font-size: 13px; color: #dce5f2; width: 170px; }
+        .history-bar-bg { flex-grow: 1; background: #0d131e; height: 8px; border-radius: 999px; margin: 0 15px; overflow: hidden; }
+        .history-bar-fill { background: linear-gradient(90deg, #15803d, #22c55e); height: 100%; width: 0%; border-radius: 999px; }
+        .history-pct { font-size: 13px; font-weight: bold; color: #34d399; width: 95px; text-align: left; }
+
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(5, 9, 17, 0.92);
+            backdrop-filter: blur(4px);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            user-select: text;
+        }
+
+        .modal-overlay.active { display: flex; }
+
+        .modal-content {
+            background: linear-gradient(180deg, #111927, #0c121d);
+            border: 1px solid #2d3e5b;
+            width: 100%;
+            max-width: 820px;
+            max-height: 90vh;
+            border-radius: 20px;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.75);
+        }
+
+        .modal-header {
+            padding: 15px 25px;
+            border-bottom: 1px solid #25344d;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #152033;
+        }
+
+        .modal-header h3 { color: #e5b84b; font-size: 18px; }
+        .close-modal-btn { background: transparent; border: none; color: #9fb0c8; font-size: 26px; cursor: pointer; }
+        .close-modal-btn:hover { color: #ffffff; }
+        .modal-body { padding: 25px; overflow-y: auto; line-height: 2; }
+
+        .inner-progress-container {
+            width: 100%; background: #1c283d; border-radius: 999px; overflow: hidden; margin-bottom: 24px; height: 28px;
+        }
+        .inner-progress-bar {
+            height: 100%; width: 0%; background: linear-gradient(90deg, #15803d, #22c55e); text-align: center; line-height: 28px; font-weight: bold; transition: 0.4s; color: #f4fbf7;
+        }
+        .inner-title { text-align: center; font-size: 30px; margin-bottom: 24px; color: #e5b84b; }
+
+        .zekr {
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(148, 163, 184, 0.16);
+            padding: 20px;
+            margin-bottom: 20px;
+            border-radius: 18px;
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25);
+            transition: 0.3s;
+            font-size: 19px;
+            text-align: center;
+        }
+        .zekr:hover {
+            transform: translateY(-1px);
+            background: rgba(255, 255, 255, 0.065);
+            border-color: rgba(229, 184, 75, 0.35);
+        }
+        .zekr-source {
+            font-size: 13px;
+            color: #94a3b8;
+            margin-top: 12px;
+            border-top: 1px dashed rgba(148, 163, 184, 0.22);
+            padding-top: 8px;
+            text-align: right;
+            line-height: 1.6;
+        }
+        .zekr-conditional-hint { font-size: 14px; color: #38bdf8; font-weight: bold; margin-top: 8px; display: block; }
+
+        .inner-buttons { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; margin-top: 14px; }
+        .counter {
+            background: linear-gradient(180deg, #2563eb, #1d4ed8);
+            color: #ffffff;
+            border: 1px solid #3b82f6;
+            padding: 8px 20px;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .counter:hover { transform: scale(1.04); background: linear-gradient(180deg, #3b82f6, #1d4ed8); }
+        .counter.finished {
+            background: linear-gradient(180deg, #1f9d55, #15803d) !important;
+            border-color: #34d399 !important;
+            color: #ffffff;
+            cursor: default;
+        }
+
+        .done-message { text-align: center; font-size: 23px; color: #34d399; margin: 20px 0; display: none; }
+        .inner-reset-btn {
+            background: linear-gradient(180deg, #dc2626, #b91c1c);
+            color: white;
+            border: 1px solid #f87171;
+            padding: 10px 22px;
+            border-radius: 12px;
+            cursor: pointer;
+            font-size: 15px;
+            font-weight: bold;
+            margin: 16px auto 0;
+            display: block;
+            transition: 0.2s;
+        }
+        .inner-reset-btn:hover { background: linear-gradient(180deg, #ef4444, #dc2626); }
+
+        .modal-footer {
+            padding: 15px 25px; border-top: 1px solid #25344d; background: #152033; display: flex; justify-content: flex-end; gap: 10px;
+        }
+        .action-btn { padding: 10px 22px; border-radius: 10px; font-size: 14px; font-weight: bold; cursor: pointer; border: none; }
+        .action-btn.finish { background: linear-gradient(180deg, #1f9d55, #15803d); color: white; }
+        .action-btn.cancel { background: #334155; color: #e2e8f0; }
+
+        /* زر الطباعة في آخر الصفحة */
+        .print-section {
+            text-align: center;
+            margin-top: 25px;
+        }
+
+        .print-day-btn {
+            background: linear-gradient(180deg, #2563eb, #1d4ed8);
+            color: #ffffff;
+            border: 1px solid #3b82f6;
+            padding: 12px 28px;
+            border-radius: 12px;
+            font-size: 15px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.2s;
+            box-shadow: 0 6px 18px rgba(37, 99, 235, 0.35);
+        }
+
+        .print-day-btn:hover {
+            transform: translateY(-2px);
+            background: linear-gradient(180deg, #3b82f6, #1d4ed8);
+        }
+
+        /* تنسيق الطباعة */
+        @media print {
+            body {
+                background: #ffffff !important;
+                color: #111827 !important;
+                padding: 10px !important;
+            }
+            .controls-row,
+            .print-section,
+            .modal-overlay,
+            .history-section {
+                display: none !important;
+            }
+            .section-card,
+            .progress-section,
+            .notes-card {
+                background: #ffffff !important;
+                border: 1px solid #cbd5e1 !important;
+                box-shadow: none !important;
+                color: #111827 !important;
+                break-inside: avoid;
+            }
+            .header h1,
+            .section-title,
+            .task-name,
+            .progress-header,
+            .notes-card h3 {
+                color: #111827 !important;
+            }
+            .task-card {
+                background: #f8fafc !important;
+                border: 1px solid #cbd5e1 !important;
+                color: #111827 !important;
+            }
+            .task-card.completed {
+                background: #dcfce7 !important;
+                border-color: #16a34a !important;
+            }
+            .task-card.completed .task-name,
+            .task-card.completed .task-points {
+                color: #166534 !important;
+            }
+            .notes-card textarea {
+                background: #ffffff !important;
+                color: #111827 !important;
+                border: 1px solid #cbd5e1 !important;
+            }
+        }
+
+        @media (max-width: 600px) {
+            .cards-grid { grid-template-columns: repeat(2, 1fr); }
+            .history-item { flex-direction: column; align-items: flex-start; gap: 8px; }
+            .history-bar-bg { margin: 5px 0; width: 100%; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <h1>المحاسبة اليومية</h1>
+            <p class="date-display" id="main-date-display">...</p>
+
+            <div class="controls-row">
+                <div class="date-container">
+                    <button class="date-dropdown-btn" id="toggle-menu-btn" type="button">
+                        <span id="dropdown-date-text">...</span> <span>▼</span>
+                    </button>
+                    <div class="date-menu" id="date-menu">
+                        <button class="menu-btn" id="btn-next-day" type="button">اليوم التالي ◀</button>
+                        <button class="menu-btn" id="btn-prev-day" type="button">▶ اليوم السابق</button>
+                        <button class="menu-btn" id="btn-today" type="button">الرجوع لليوم الحالي</button>
+                        <div class="menu-input-wrapper">
+                            <label for="custom-date-picker">اختر تاريخ محدد:</label>
+                            <input type="date" class="custom-date-input" id="custom-date-picker">
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <div class="progress-section">
+            <div class="progress-header">
+                <span>إجمالي تقدم اليوم المفتوح</span>
+                <div class="progress-meta">
+                    <span class="progress-points" id="main-points-text">0 / 0</span>
+                    <span class="progress-percentage" id="main-progress-text">0%</span>
+                </div>
+            </div>
+            <div class="progress-bar-container">
+                <div class="main-progress-bar" id="main-progress-bar"></div>
+            </div>
+        </div>
+
+        <div class="section-card">
+            <h2 class="section-title">الفجر</h2>
+            <div class="cards-grid">
+                <div class="task-card" data-id="fajr_azkar_wakeup" data-points="2" data-has-page="true"><div class="task-name">أذكار الاستيقاظ</div><div class="task-points">٢</div></div>
+                <div class="task-card" data-id="fajr_sunnah" data-points="2"><div class="task-name">السنة القبلية</div><div class="task-points">٢</div></div>
+                <div class="task-card" data-id="fajr_jamaa" data-points="2"><div class="task-name">الجماعة الأولى</div><div class="task-points">٢</div></div>
+                <div class="task-card" data-id="fajr_azkar_after" data-points="2" data-prayer="fajr" data-has-page="true"><div class="task-name">أذكار بعد الصلاة</div><div class="task-points">٢</div></div>
+                <div class="task-card" data-id="fajr_azkar_sabah" data-points="2" data-has-page="true"><div class="task-name">أذكار الصباح</div><div class="task-points">٢</div></div>
+                <div class="task-card" data-id="doha_prayer" data-points="2"><div class="task-name">الضحى ٤ ركعات</div><div class="task-points">٢</div></div>
+            </div>
+        </div>
+
+        <div class="section-card">
+            <h2 class="section-title">الظهر</h2>
+            <div class="cards-grid">
+                <div class="task-card" data-id="dhuhr_sunnah_before" data-points="2"><div class="task-name">السنة القبلية ٤ ركعات</div><div class="task-points">٢</div></div>
+                <div class="task-card" data-id="dhuhr_jamaa" data-points="2"><div class="task-name">الجماعة الأولى</div><div class="task-points">٢</div></div>
+                <div class="task-card" data-id="dhuhr_azkar_after" data-points="2" data-prayer="dhuhr" data-has-page="true"><div class="task-name">أذكار بعد الصلاة</div><div class="task-points">٢</div></div>
+                <div class=؟؟ data-points="2"><div class="task-name"></div><div class="task-points"></div></div>
+                <div class="task-card" data-id="dhuhr_sunnah_after" data-points="2"><div class="task-name">السنة البعدية</div><div class="task-points">٢</div></div>
+            </div>
+        </div>
+
+        <div class="section-card">
+            <h2 class="section-title">العصر</h2>
+            <div class="cards-grid">
+                <div class="task-card" data-id="asr_jamaa" data-points="2"><div class="task-name">الجماعة الأولى</div><div class="task-points">٢</div></div>
+                <div class="task-card" data-id="asr_azkar_after" data-points="2" data-prayer="asr" data-has-page="true"><div class="task-name">أذكار بعد الصلاة</div><div class="task-points">٢</div></div>
+                <div class="task-card" data-id="asr_azkar_masa" data-points="2" data-has-page="true"><div class="task-name">أذكار المساء</div><div class="task-points">٢</div></div>
+            </div>
+        </div>
+
+        <div class="section-card">
+            <h2 class="section-title">المغرب</h2>
+            <div class="cards-grid">
+                <div class="task-card" data-id="maghrib_jamaa" data-points="2"><div class="task-name">الجماعة الأولى</div><div class="task-points">٢</div></div>
+                <div class="task-card" data-id="maghrib_azkar_after" data-points="2" data-prayer="maghrib" data-has-page="true"><div class="task-name">أذكار بعد الصلاة</div><div class="task-points">٢</div></div>
+                <div class="task-card" data-id="maghrib_sunnah_after" data-points="2"><div class="task-name">السنة البعدية</div><div class="task-points">٢</div></div>
+            </div>
+        </div>
+
+        <div class="section-card">
+            <h2 class="section-title">العشاء</h2>
+            <div class="cards-grid">
+                <div class="task-card" data-id="isha_jamaa" data-points="2"><div class="task-name">الجماعة الأولى</div><div class="task-points">٢</div></div>
+                <div class="task-card" data-id="isha_azkar_after" data-points="2" data-prayer="isha" data-has-page="true"><div class="task-name">أذكار بعد الصلاة</div><div class="task-points">٢</div></div>
+                <div class="task-card" data-id="isha_sunnah_after" data-points="2"><div class="task-name">السنة البعدية</div><div class="task-points">٢</div></div>
+            </div>
+        </div>
+
+        <div class="section-card">
+            <h2 class="section-title">قيام الليل والوتر</h2>
+            <div class="cards-grid">
+                <div class="task-card" data-id="qiyam_prayer" data-points="4"><div class="task-name">10 ركعات قيام ليل</div><div class="task-points">٤</div></div>
+                <div class="task-card" data-id="witr_prayer" data-points="1"><div class="task-name">الوتر</div><div class="task-points">١</div></div>
+            </div>
+        </div>
+
+        <div class="section-card" id="qiyam-awrad-section">
+            <h2 class="section-title">أوراد بعد قيام الليل</h2>
+            <div class="cards-grid">
+                <div class=؟؟ data-points="2"><div class="task-name"></div><div class="task-points"></div></div>
+                <div class="task-card" data-id="qiyam_awrad" data-points="2" data-has-page="true"><div class="task-name">أوراد بعد قيام الليل</div><div class="task-points">٢</div></div>
+            </div>
+        </div>
+
+        <!-- قسم أذكار متنوعة (بدون درجات) -->
+        <div class="section-card">
+            <h2 class="section-title">أذكار متنوعة</h2>
+            <div class="cards-grid">
+                <div class="task-card" data-id="misc_khala" data-points="0" data-has-page="true"><div class="task-name">الخلاء</div></div>
+                <div class="task-card" data-id="misc_clothes" data-points="0" data-has-page="true"><div class="task-name">لبس الثوب وخلعه</div></div>
+                <div class="task-card" data-id="misc_wudu" data-points="0" data-has-page="true"><div class="task-name">الوضوء</div></div>
+                <div class="task-card" data-id="misc_home" data-points="0" data-has-page="true"><div class="task-name">دخول المنزل والخروج</div></div>
+                <div class="task-card" data-id="misc_mosque" data-points="0" data-has-page="true"><div class="task-name">المسجد دخول وخروج</div></div>
+                <div class="task-card" data-id="misc_walk_mosque" data-points="0" data-has-page="true"><div class="task-name">المشي إلى المسجد</div></div>
+                <div class="task-card" data-id="misc_food" data-points="0" data-has-page="true"><div class="task-name">الأكل والشرب</div></div>
+                <div class="task-card" data-id="misc_ride" data-points="0" data-has-page="true"><div class="task-name">الركوب</div></div>
+                <div class="task-card" data-id="misc_sleep" data-points="0" data-has-page="true"><div class="task-name">قبل النوم</div></div>
+            </div>
+        </div>
+
+        <div class="notes-card">
+            <h3 style="margin-bottom: 12px; color: #e5b84b; font-size: 1.05em; text-align: right;">📝 ملاحظات اليوم</h3>
+            <textarea id="note-1" placeholder="...ملاحظة 1..."></textarea>
+            <textarea id="note-2" placeholder="...ملاحظة 2..."></textarea>
+            <textarea id="note-3" placeholder="...ملاحظة 3..."></textarea>
+            <textarea id="note-4" placeholder="...ملاحظة 4..."></textarea>
+        </div>
+
+        <div class="history-section">
+            <div class="history-title">🗓️ جدول الالتزام للأسبوع الحالي (من السبت للجمعة)</div>
+            <div class="history-list" id="history-list-container"></div>
+        </div>
+
+        <div class="print-section">
+            <button class="print-day-btn" id="btn-print-day" type="button">
+                🖨️ طباعة تقرير اليوم
+            </button>
+        </div>
+    </div>
+
+    <!-- نافذة أذكار الاستيقاظ -->
+    <div class="modal-overlay" id="modal-fajr_azkar_wakeup">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>📖 قراءة أذكار الاستيقاظ من النوم</h3>
+                <button class="close-modal-btn" type="button">×</button>
+            </div>
+            <div class="modal-body">
+                <h1 class="inner-title">☀️ أذكار الاستيقاظ</h1>
+                <div class="inner-progress-container"><div class="inner-progress-bar" data-role="bar">0%</div></div>
+                <div class="zekr">
+                    الْحَمْدُ لِلَّهِ الَّذِي أَحْيَانَا بَعْدَمَا أَمَاتَنَا وَإِلَيْهِ النُّشُورُ.
+                    <div class="inner-buttons"><button class="counter" data-start="1" type="button"><span>🔁</span> <span class="count-num">1</span> مرة</button></div>
+                    <div class="zekr-source">الدليل: رواه البخاري مع الفتح، 11/ 113.</div>
+                </div>
+                <div class="zekr">
+                    الْحَمْدُ لِلَّهِ الَّذِي عَافَانِي فِي جَسَدِي، وَرَدَّ عَلَيَّ رُوحِي، وَأَذِنَ لِي بِذِكْرِهِ.
+                    <div class="inner-buttons"><button class="counter" data-start="1" type="button"><span>🔁</span> <span class="count-num">1</span> مرة</button></div>
+                    <div class="zekr-source">الدليل: رواه الترمذي، 5/ 473 (وحسنه الألباني).</div>
+                </div>
+                <div class="zekr">
+                    لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ، وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ، سُبْحَانَ اللَّهِ، وَالْحَمْدُ لِلَّهِ، وَلَا إِلَهَ إِلَّا اللَّهُ، وَاللَّهُ أَكْبَرُ، وَلَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللَّهِ الْعَلِيِّ الْعَظِيمِ، رَبِّ اغْفِرْ لِي.
+                    <div class="inner-buttons"><button class="counter" data-start="1" type="button"><span>🔁</span> <span class="count-num">1</span> مرة</button></div>
+                    <div class="zekr-source">الدليل: رواه البخاري مع الفتح، 3/ 39.</div>
+                </div>
+                <div class="zekr">
+                    <span style="font-size: 20px; color: #e5b84b;">إِنَّ فِي خَلۡقِ ٱلسَّمَٰوَٰتِ وَٱلۡأَرۡضِ وَٱخۡتِلَٰفِ ٱلَّيۡلِ وَٱلنَّهَارِ لَأٓيَٰتٖ لِّأُوْلِي ٱلۡأَلۡبَٰبِ (190) ٱلَّذِينَ يَذۡكُرُونَ ٱللَّهَ قِيَٰمٗا وَقُعُودٗا وَعَلَىٰ جُنُوبِهِمۡ وَيَتَفَكَّرُونَ فِي خَلۡقِ ٱلسَّمَٰوَٰتِ وَٱلۡأَرۡضِ رَبَّنَا مَا خَلَقۡتَ هَٰذَا بَٰطِلٗا سُبۡحَٰنَكَ فَقِنَا عَذَابَ ٱلنَّارِ (191) رَبَّنَآ إِنَّكَ مَن تُدۡخِلِ ٱلنَّارَ فَقَدۡ أَخۡزَيۡتَهُۥۖ وَمَا لِلظَّٰلِمِينَ مِنۡ أَنصَارٖ (192) رَّبَّنَآ إِنَّنَا سَمِعۡنَا مُنَادِيٗا يُنَادِي لِلۡإِيمَٰنِ أَنۡ ءَامِنُواْ بِرَبِّكُمۡ فَـَٔامَنَّاۚ رَبَّنَا فَٱغۡفِرۡ لَنَا ذُنُوبَنَا وَكَفِّرۡ عَنَّا سَيِّـَٔاتِنَا وَتَوَفَّنَا مَعَ ٱلۡأَبۡرَارِ (193) رَبَّنَا وَءَاتِنَا مَا وَعَدتَّنَا عَلَىٰ رُسُلِكَ وَلَا تُخۡزِنَا يَوۡمَ ٱلۡقِيَٰمَةِۖ إِنَّكَ لَا تُخۡلِفُ ٱلۡمِيعَادَ (194) فَٱسۡتَجَابَ لَهُمۡ رَبُّهُمۡ أَنِّي لَآ أُضِيعُ عَمَلَ عَٰمِلٖ مِّنكُم مِّن ذَكَرٍ أَوۡ أُنثَىٰۖ بَعۡضُكُم مِّنۢ بَعۡضٖۖ فَٱلَّذِينَ هَاجَرُواْ وَأُخۡرِجُواْ مِن دِيَٰرِهِمۡ وَأُوذُواْ فِي سَبِيلِي وَقَٰتَلُواْ وَقُتِلُواْ لَأُكَفِّرَنَّ عَنۡهُمۡ سَيِّـَٔاتِهِمۡ وَلَأُدۡخِلَنَّهُمۡ جَنَّٰتٖ تَجۡرِي مِن تَحۡتِهَا ٱلۡأَنۡهَٰرُ ثَوَابٗا مِّنۡ عِندِ ٱللَّهِۚ وَٱللَّهُ عِندَهُۥ حُسۡنُ ٱلثَّوَابِ (195) لَا يَغُرَّنَّكَ تَقَلُّبُ ٱلَّذِينَ كَفَرُواْ فِي ٱلۡبِلَٰدِ (196) مَتَٰعٞ قَلِيلٞ ثُمَّ مَأۡوَىٰهُمۡ جَهَنَّمُۖ وَبِئۡسَ ٱلۡمِهَادُ (197) لَٰكِنِ ٱلَّذِينَ ٱتَّقَوۡاْ رَبَّهُمۡ لَهُمۡ جَنَّٰتٞ تَجۡرِي مِن تَحۡتِهَا ٱلۡأَنۡهَٰرُ خَٰلِدِينَ فِيهَا نُزُلٗا مِّنۡ عِندِ ٱللَّهِۗ وَمَا عِندَ ٱللَّهِ خَيۡرٞ لِّلۡأَبۡرَارِ (198) وَإِنَّ مِنۡ أَهۡلِ ٱلۡكِتَٰبِ لَمَن يُؤۡمِنُ بِٱللَّهِ وَمَآ أُنزِلَ إِلَيۡكُمۡ وَمَآ أُنزِلَ إِلَيۡهِمۡ خَٰشِعِينَ لِلَّهِ لَا يَشۡتَرُونَ بِـَٔايَٰتِ ٱللَّهِ ثَمَنٗا قَلِيلًاۚ أُوْلَٰٓئِكَ لَهُمۡ أَجۡرُهُمۡ عِندَ رَبِّهِمۡۗ إِنَّ ٱللَّهَ سَرِيعُ ٱلۡحِسَابِ (199) يَٰٓأَيُّهَا ٱلَّذِينَ ءَامَنُواْ ٱصۡبِرُواْ وَصَابِرُواْ وَرَابِطُواْ وَٱتَّقُواْ ٱللَّهَ لَعَلَّكُمۡ تُفۡلِحُونَ (200)</span>
+                    <div class="inner-buttons"><button class="counter" data-start="1" type="button"><span>🔁</span> <span class="count-num">1</span> مرة</button></div>
+                    <div class="zekr-source">الدليل: سورة آل عمران: 190 - 200، رواه البخاري مع الفتح، 8/ 237، ومسلم، 1/ 530.</div>
+                </div>
+                <div class="done-message" data-role="done">🤍 الحمد لله الذي أحيانا.. تقبل الله طاعتك</div>
+                <button class="inner-reset-btn" data-role="reset" type="button">إعادة عد الأذكار</button>
+            </div>
+            <div class="modal-footer">
+                <button class="action-btn cancel" type="button">إغلاق مؤقت</button>
+                <button class="action-btn finish" data-target="fajr_azkar_wakeup" type="button">اعتماد وإنهاء الذكر ✓</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- نافذة أوراد بعد قيام الليل -->
+    <div class="modal-overlay" id="modal-qiyam_awrad">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>📖 أوراد بعد قيام الليل</h3>
+                <button class="close-modal-btn" type="button">×</button>
+            </div>
+            <div class="modal-body">
+                <h1 class="inner-title">🌌 أوراد بعد قيام الليل</h1>
+                <div class="inner-progress-container"><div class="inner-progress-bar" data-role="bar">0%</div></div>
+                <div class="zekr">
+                    استغفر الله
+                    <div class="inner-buttons"><button class="counter" data-start="500" type="button"><span>🔁</span> <span class="count-num">500</span> مرة</button></div>
+                    <div class="zekr-source">الدليل: ذكر مطلق؛ قال تعالى: ﴿وَبِالْأَسْحَارِ هُمْ يَسْتَغْفِرُونَ﴾ [الذاريات: 18] (العدد المحدد من باب التنظيم الشخصي للورد).</div>
+                </div>
+                <div class="zekr">
+                    اللهم صلّ على نبينا محمد
+                    <div class="inner-buttons"><button class="counter" data-start="300" type="button"><span>🔁</span> <span class="count-num">300</span> مرة</button></div>
+                    <div class="zekr-source">الدليل: قال ﷺ: «مَن صلَّى عليَّ صلاةً صلَّى اللَّهُ عليه بها عشرًا» رواه مسلم، 1/ 306 (العدد من باب التنظيم الشخصي).</div>
+                </div>
+                <div class="zekr">
+                    لا حول ولا قوة إلا بالله
+                    <div class="inner-buttons"><button class="counter" data-start="200" type="button"><span>🔁</span> <span class="count-num">200</span> مرة</button></div>
+                    <div class="zekr-source">الدليل: قال ﷺ: «أَلَا أَدُلُّكَ عَلَى كَنْزٍ مِنْ كُنُوزِ الْجَنَّةِ؟ لَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللَّهِ» متفق عليه (العدد من باب التنظيم الشخصي).</div>
+                </div>
+                <div class="done-message" data-role="done">🤍 تقبل الله قيامك وأورادك</div>
+                <button class="inner-reset-btn" data-role="reset" type="button">إعادة عد الأذكار</button>
+            </div>
+            <div class="modal-footer">
+                <button class="action-btn cancel" type="button">إغلاق مؤقت</button>
+                <button class="action-btn finish" data-target="qiyam_awrad" type="button">اعتماد وإنهاء الذكر ✓</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- نافذتا أذكار الصباح والمساء (تُملآن تلقائيًا من القالب) -->
+    <div class="modal-overlay" id="modal-fajr_azkar_sabah"></div>
+    <div class="modal-overlay" id="modal-asr_azkar_masa"></div>
+
+    <!-- نافذة أذكار بعد الصلاة الموحدة الذكية -->
+    <div class="modal-overlay" id="modal-shared_azkar_after_prayer">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="azkarAfterPrayerHeaderTitle">📖 أذكار بعد الصلاة</h3>
+                <button class="close-modal-btn" type="button">×</button>
+            </div>
+            <div class="modal-body">
+                <h1 class="inner-title" id="azkarAfterPrayerMainTitle">أذكار بعد الصلاة</h1>
+                <div class="inner-progress-container"><div class="inner-progress-bar" data-role="bar">0%</div></div>
+
+                <div class="zekr">
+                    استغفر الله استغفر الله استغفر الله ... لا إلهَ إلاّ اللّه, وحدَهُ لا شريكَ لهُ، لهُ الملكُ ولهُ الحَمد، وهوَ على كلّ شيءٍ قدير، لا حَـوْلَ وَلا قـوَّةَ إِلاّ بِاللهِ، لا إلهَ إلاّ اللّـه، وَلا نَعْـبُـدُ إِلاّ إيّـاه, لَهُ النِّعْـمَةُ وَلَهُ الفَضْل وَلَهُ الثَّـناءُ الحَـسَن، لا إلهَ إلاّ اللّهُ مخْلِصـينَ لَـهُ الدِّينَ وَلَوْ كَـرِهَ الكـافِرون.
+                    <div class="inner-buttons"><button class="counter" data-start="1" type="button"><span>🔁</span> <span class="count-num">1</span> مرة</button></div>
+                    <div class="zekr-source">الدليل: رواه مسلم، 1/ 414 - 415.</div>
+                </div>
+
+                <div class="zekr">
+                    سُـبْحانَ اللهِ، والحَمْـدُ لله ، واللهُ أكْـبَر.
+                    <div class="inner-buttons"><button class="counter" data-start="33" type="button"><span>🔁</span> <span class="count-num">33</span> مرة</button></div>
+                    <div class="zekr-source">الدليل: رواه مسلم، 1/ 418.</div>
+                </div>
+
+                <div class="zekr">
+                    لا إلهَ إلاّ اللّهُ وَحْـدَهُ لا شريكَ لهُ، لهُ الملكُ ولهُ الحَمْد، وهُوَ على كُلّ شَيءٍ قَـدير.
+                    <div class="inner-buttons"><button class="counter" data-start="1" type="button"><span>🔁</span> <span class="count-num">1</span> مرة</button></div>
+                    <div class="zekr-source">الدليل: رواه مسلم، 1/ 418 (تمام المائة بعد التسبيح والتحميد والتكبير).</div>
+                </div>
+
+                <div class="zekr">
+                    <div style="color: #38bdf8; font-size: 14px; margin-bottom: 5px;">أَعُوذُ بِاللهِ مِنْ الشَّيْطَانِ الرَّجِيمِ</div>
+                    اللّهُ لاَ إِلَـهَ إِلاَّ هُوَ الْحَيُّ الْقَيُّومُ لاَ تَأْخُذُهُ سِنَةٌ وَلاَ نَوْمٌ لَّهُ مَا فِي السَّمَاوَاتِ وَمَا فِي الأَرْضِ مَن ذَا الَّذِي يَشْفَعُ عِنْدَهُ إِلاَّ بِإِذْنِهِ يَعْلَمُ مَا بَيْنَ أَيْدِيهِمْ وَمَا خَلْفَهُمْ وَلاَ يُحِيطُونَ بِشَيْءٍ مِّنْ عِلْمِهِ إِلاَّ بِمَا شَاء وَسِعَ كُرْسِيُّهُ السَّمَاوَاتِ وَالأَرْضَ وَلاَ يَؤُودُهُ حِفْظُهُمَا وَهُوَ الْعَلِيُّ الْعَظِيمُ.
+                    <div style="font-size: 13px; color: #94a3b8; margin-top: 5px;">[آية الكرسى - البقرة 255]</div>
+                    <div class="inner-buttons"><button class="counter" data-start="1" type="button"><span>🔁</span> <span class="count-num">1</span> مرة</button></div>
+                    <div class="zekr-source">الدليل: رواه النسائي في عمل اليوم والليلة برقم 100، وابن السني برقم 121، وصححه الألباني.</div>
+                </div>
+
+                <div class="zekr">
+                    <div style="margin-bottom: 10px;">
+                        <div style="color: #e5b84b; font-size: 14px;">بِسْمِ اللهِ الرَّحْمنِ الرَّحِيم</div>
+                        قُلْ هُوَ ٱللَّهُ أَحَدٌ، ٱللَّهُ ٱلصَّمَدُ، لَمْ يَلِدْ وَلَمْ يُولَدْ، وَلَمْ يَكُن لَّهُۥ كُفُوًا أَحَدٌۢ.
+                    </div>
+                    <div style="margin-bottom: 10px;">
+                        <div style="color: #e5b84b; font-size: 14px;">بِسْمِ اللهِ الرَّحْمنِ الرَّحِيم</div>
+                        قُلْ أَعُوذُ بِرَبِّ ٱلْفَلَقِ، مِن شَرِّ مَا خَلَقَ، وَمِن شَرِّ غَاسِقٍ إِذَا وَقَبَ، وَمِن شَرِّ ٱلنَّفَّٰثَٰتِ فِى ٱلْعُقَدِ، وَمِن شَرِّ حَاسِدٍ إِذَا حَسَدَ.
+                    </div>
+                    <div>
+                        <div style="color: #e5b84b; font-size: 14px;">بِسْمِ اللهِ الرَّحْمنِ الرَّحِيم</div>
+                        قُلْ أَعُوذُ بِرَبِّ ٱلنَّاسِ، مَلِكِ ٱلنَّاسِ، إِلَٰهِ ٱلنَّاسِ، مِن شَرِّ ٱلْوَسْوَاسِ ٱلْخَنَّاسِ، ٱلَّذِى يُوَسْوِسُ فِى صُدُورِ ٱلنَّاسِ، مِنَ ٱلْجِنَّةِ وَٱلنَّاسِ.
+                    </div>
+                    <span class="zekr-conditional-hint" id="hint-muawizat">(ثلاث مرات بعد صلاتي الفجر والمغرب، ومرة بعد الصلوات الأخرى)</span>
+                    <div class="inner-buttons"><button class="counter" id="counter-muawizat" data-start="1" type="button"><span>🔁</span> <span class="count-num">1</span> مرة</button></div>
+                    <div class="zekr-source">الدليل: رواه أبو داود، 2/ 86، والنسائي، 3/ 68، وصححه الألباني.</div>
+                </div>
+
+                <div class="zekr" id="zekr-after-fajr-maghrib" style="display: none;">
+                    لا إلهَ إلاّ اللّهُ وَحْـدَهُ لا شَريكَ لهُ، لهُ الملكُ ولهُ الحَمْد، يُحْيِي وَيُمِيتُ وَهُوَ على كُلّ شَيءٍ قَدير.
+                    <span class="zekr-conditional-hint">(عشر مرات بعد صلاتي الفجر والمغرب)</span>
+                    <div class="inner-buttons"><button class="counter" data-start="10" type="button"><span>🔁</span> <span class="count-num">10</span> مرة</button></div>
+                    <div class="zekr-source">الدليل: رواه الترمذي، 5/ 515، وأحمد، 4/ 227، وحسنه الألباني.</div>
+                </div>
+
+                <div class="done-message" data-role="done">🤍 تقبل الله صلاتك وذكرك</div>
+                <button class="inner-reset-btn" data-role="reset" type="button">إعادة عد الأذكار</button>
+            </div>
+            <div class="modal-footer">
+                <button class="action-btn cancel" type="button">إغلاق مؤقت</button>
+                <button class="action-btn finish" id="afterPrayerFinishBtn" data-target="" type="button">اعتماد وإنهاء الذكر ✓</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- نوافذ أذكار متنوعة (تُملأ تلقائياً من JavaScript) -->
+    <div id="misc-modals-container"></div>
+
+    <script>
+        // ================= إدارة التاريخ والتخزين =================
+        const STORAGE_KEY = 'daily_muhasaba_data_v1';
+        let currentDate = new Date();
+        let activeAfterPrayerTaskId = null;
+
+        function formatDateKey(date) {
+            const y = date.getFullYear();
+            const m = String(date.getMonth() + 1).padStart(2, '0');
+            const d = String(date.getDate()).padStart(2, '0');
+            return `${y}-${m}-${d}`;
+        }
+
+        function formatArabicDate(date) {
+            return date.toLocaleDateString('ar-EG', {
+                weekday: 'long',
+                year: 'numeric',
+                month: 'long',
+                day: 'numeric'
+            });
+        }
+
+        function loadAllData() {
+            try {
+                return JSON.parse(localStorage.getItem(STORAGE_KEY)) || {};
+            } catch {
+                return {};
+            }
+        }
+
+        function saveAllData(data) {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+        }
+
+        function getDayData(dateKey) {
+            const all = loadAllData();
+            if (!all[dateKey]) {
+                all[dateKey] = { tasks: {}, notes: {}, counters: {} };
+            }
+            if (!all[dateKey].counters) {
+                all[dateKey].counters = {};
+            }
+            return all[dateKey];
+        }
+
+        function saveDayData(dateKey, dayData) {
+            const all = loadAllData();
+            all[dateKey] = dayData;
+            saveAllData(all);
+        }
+
+        function getCounterStorageKey(modal) {
+            if (modal.id === 'modal-shared_azkar_after_prayer' && activeAfterPrayerTaskId) {
+                return `after_${activeAfterPrayerTaskId}`;
+            }
+            return modal.id;
+        }
+
+        function saveModalCounters(modal) {
+            if (!modal) return;
+            const dateKey = formatDateKey(currentDate);
+            const dayData = getDayData(dateKey);
+            const storageKey = getCounterStorageKey(modal);
+            const values = [];
+
+            modal.querySelectorAll('.counter').forEach(btn => {
+                const startVal = parseInt(btn.getAttribute('data-start'), 10) || 1;
+                const currentVal = btn.dataset.count !== undefined ? parseInt(btn.dataset.count, 10) : startVal;
+                values.push(currentVal);
+            });
+
+            dayData.counters[storageKey] = values;
+            saveDayData(dateKey, dayData);
+        }
+
+        function loadModalCounters(modal) {
+            if (!modal) return;
+            const dateKey = formatDateKey(currentDate);
+            const dayData = getDayData(dateKey);
+            const storageKey = getCounterStorageKey(modal);
+            const savedValues = dayData.counters[storageKey];
+
+            modal.querySelectorAll('.counter').forEach((btn, idx) => {
+                const startVal = parseInt(btn.getAttribute('data-start'), 10) || 1;
+                const savedVal = (savedValues && savedValues[idx] !== undefined)
+                    ? parseInt(savedValues[idx], 10)
+                    : startVal;
+
+                const val = Math.min(Math.max(savedVal, 0), startVal);
+
+                btn.dataset.count = val;
+                const numSpan = btn.querySelector('.count-num');
+                if (numSpan) numSpan.textContent = val;
+
+                if (val === 0) {
+                    btn.classList.add('finished');
+                    btn.disabled = true;
+                } else {
+                    btn.classList.remove('finished');
+                    btn.disabled = false;
+                }
+            });
+
+            updateModalProgress(modal);
+        }
+
+        // ================= بناء نافذتي أذكار الصباح والمساء =================
+        function buildSabahMasaModal(containerId, type) {
+            const isSabah = type === 'sabah';
+            const title = isSabah ? '🌅 أذكار الصباح' : '🌆 أذكار المساء';
+            const headerTitle = isSabah ? '📖 قراءة أذكار الصباح' : '📖 قراءة أذكار المساء';
+            const targetId = isSabah ? 'fajr_azkar_sabah' : 'asr_azkar_masa';
+            const w1 = isSabah ? 'أَصْبَحْنَا وَأَصْبَحَ' : 'أَمْسَيْنَا وَأَمْسَى';
+            const w2 = isSabah ? 'بِكَ أَصْبَحْنَا، وَبِكَ أَمْسَيْنَا، وَبِكَ نَحْيَا، وَبِكَ نَمُوتُ وَإِلَيْكَ النُّشُورُ' : 'بِكَ أَمْسَيْنَا، وَبِكَ أَصْبَحْنَا، وَبِكَ نَحْيَا، وَبِكَ نَمُوتُ وَإِلَيْكَ الْمَصِيرُ';
+            const w3 = isSabah ? 'أَصْبَحْتُ' : 'أَمْسَيْتُ';
+            const w4 = isSabah ? 'هَذَا الْيَوْمَ' : 'هَذِهِ اللَّيْلَةَ';
+
+            const container = document.getElementById(containerId);
+            container.innerHTML = `
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h3>${headerTitle}</h3>
+                        <button class="close-modal-btn" type="button">×</button>
+                    </div>
+                    <div class="modal-body">
+                        <h1 class="inner-title">${title}</h1>
+                        <div class="inner-progress-container"><div class="inner-progress-bar" data-role="bar">0%</div></div>
+
+                        <div class="zekr">
+                            ${w1} الْمُلْكُ لِلَّهِ، وَالْحَمْدُ لِلَّهِ، لاَ إِلَهَ إِلاَّ اللهُ وَحْدَهُ لاَ شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ.
+                            <div class="inner-buttons"><button class="counter" data-start="1" type="button"><span>🔁</span> <span class="count-num">1</span> مرة</button></div>
+                            <div class="zekr-source">الدليل: رواه مسلم، 4/ 2088.</div>
+                        </div>
+
+                        <div class="zekr">
+                            اللَّهُمَّ ${w2}.
+                            <div class="inner-buttons"><button class="counter" data-start="1" type="button"><span>🔁</span> <span class="count-num">1</span> مرة</button></div>
+                            <div class="zekr-source">الدليل: رواه الترمذي، 5/ 466، وصححه الألباني.</div>
+                        </div>
+
+                        <div class="zekr">
+                            اللَّهُمَّ أَنْتَ رَبِّي لاَ إِلَهَ إِلاَّ أَنْتَ، خَلَقْتَنِي وَأَنَا عَبْدُكَ، وَأَنَا عَلَى عَهْدِكَ وَوَعْدِكَ مَا اسْتَطَعْتُ، أَعُوذُ بِكَ مِنْ شَرِّ مَا صَنَعْتُ، أَبُوءُ لَكَ بِنِعْمَتِكَ عَلَيَّ، وَأَبُوءُ بِذَنْبِي فَاغْفِرْ لِي فَإِنَّهُ لاَ يَغْفِرُ الذُّنُوبَ إِلاَّ أَنْتَ.
+                            <div class="inner-buttons"><button class="counter" data-start="1" type="button"><span>🔁</span> <span class="count-num">1</span> مرة</button></div>
+                            <div class="zekr-source">الدليل: رواه البخاري مع الفتح، 11/ 97 (سيد الاستغفار).</div>
+                        </div>
+
+                        <div class="zekr">
+                            اللَّهُمَّ إِنِّي ${w3} أُشْهِدُكَ وَأُشْهِدُ حَمَلَةَ عَرْشِكَ، وَمَلاَئِكَتَكَ وَجَمِيعَ خَلْقِكَ، أَنَّكَ أَنْتَ اللهُ لاَ إِلَهَ إِلاَّ أَنْتَ وَحْدَهُ لاَ شَرِيكَ لَكَ، وَأَنَّ مُحَمَّداً عَبْدُكَ وَرَسُولُكَ.
+                            <div class="inner-buttons"><button class="counter" data-start="4" type="button"><span>🔁</span> <span class="count-num">4</span> مرة</button></div>
+                            <div class="zekr-source">الدليل: رواه أبو داود، 4/ 317، والبخاري في الأدب المفرد برقم 1201.</div>
+                        </div>
+
+                        <div class="zekr">
+                            بِسْمِ اللهِ الَّذِي لاَ يَضُرُّ مَعَ اسْمِهِ شَيْءٌ فِي الأَرْضِ وَلاَ فِي السَّمَاءِ وَهُوَ السَّمِيعُ الْعَلِيمُ.
+                            <div class="inner-buttons"><button class="counter" data-start="3" type="button"><span>🔁</span> <span class="count-num">3</span> مرة</button></div>
+                            <div class="zekr-source">الدليل: رواه أبو داود، 4/ 323، والترمذي، 5/ 465، وصححه الألباني.</div>
+                        </div>
+
+                        <div class="zekr">
+                            رَضِيتُ بِاللهِ رَبَّاً، وَبِالإِسْلاَمِ دِينَاً، وَبِمُحَمَّدٍ ﷺ نَبِيَّاً.
+                            <div class="inner-buttons"><button class="counter" data-start="3" type="button"><span>🔁</span> <span class="count-num">3</span> مرة</button></div>
+                            <div class="zekr-source">الدليل: رواه أحمد، 4/ 337، والنسائي في عمل اليوم والليلة، وحسنه ابن باز.</div>
+                        </div>
+
+                        <div class="zekr">
+                            حَسْبِيَ اللهُ لاَ إِلَهَ إِلاَّ هُوَ عَلَيهِ تَوَكَّلتُ وَهُوَ رَبُّ الْعَرْشِ الْعَظِيمِ.
+                            <div class="inner-buttons"><button class="counter" data-start="7" type="button"><span>🔁</span> <span class="count-num">7</span> مرة</button></div>
+                            <div class="zekr-source">الدليل: رواه ابن السني برقم 71 مرفوعاً، وأبو داود موقوفاً، 4/ 321.</div>
+                        </div>
+
+                        <div class="zekr">
+                            يَا حَيُّ يَا قَيُّومُ بِرَحْمَتِكَ أَسْتَغِيثُ أَصْلِحْ لِي شَأْنِي كُلَّهُ وَلاَ تَكِلْنِي إِلَى نَفْسِي طَرْفَةَ عَيْنٍ.
+                            <div class="inner-buttons"><button class="counter" data-start="1" type="button"><span>🔁</span> <span class="count-num">1</span> مرة</button></div>
+                            <div class="zekr-source">الدليل: رواه الحاكم وصححه ووافقه الذهبي، 1/ 545، وحسنه الألباني.</div>
+                        </div>
+
+                        <div class="zekr">
+                            سُبْحَانَ اللهِ وَبِحَمْدِهِ.
+                            <div class="inner-buttons"><button class="counter" data-start="100" type="button"><span>🔁</span> <span class="count-num">100</span> مرة</button></div>
+                            <div class="zekr-source">الدليل: رواه مسلم، 4/ 2071.</div>
+                        </div>
+
+                        <div class="zekr">
+                            لاَ إِلَهَ إِلاَّ اللهُ وَحْدَهُ لاَ شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ.
+                            <div class="inner-buttons"><button class="counter" data-start="10" type="button"><span>🔁</span> <span class="count-num">10</span> مرة</button></div>
+                            <div class="zekr-source">الدليل: رواه النسائي في عمل اليوم والليلة برقم 24، وأحمد، 5/ 420.</div>
+                        </div>
+
+                        <div class="zekr">
+                            اللَّهُمَّ إِنِّي أَسْأَلُكَ خَيْرَ ${w4}، وَأَعُوذُ بِكَ مِنْ شَرِّ مَا فِيهِ وَشَرِّ مَا بَعْدَهُ.
+                            <div class="inner-buttons"><button class="counter" data-start="1" type="button"><span>🔁</span> <span class="count-num">1</span> مرة</button></div>
+                            <div class="zekr-source">الدليل: رواه مسلم، 4/ 2088.</div>
+                        </div>
+
+                        <div class="done-message" data-role="done">🤍 تقبل الله ذكرك وجعله في ميزان حسناتك</div>
+                        <button class="inner-reset-btn" data-role="reset" type="button">إعادة عد الأذكار</button>
+                    </div>
+                    <div class="modal-footer">
+                        <button class="action-btn cancel" type="button">إغلاق مؤقت</button>
+                        <button class="action-btn finish" data-target="${targetId}" type="button">اعتماد وإنهاء الذكر ✓</button>
+                    </div>
+                </div>
+            `;
+        }
+
+        // ================= بيانات وبناء نوافذ أذكار متنوعة =================
+        const MISC_AZKAR_DATA = {
+            misc_khala: {
+                title: 'أذكار الخلاء',
+                items: [
+                    { label: 'دعاء دخول الخلاء', text: '(بِسْمِ اللهِ) اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنَ الْخُبُثِ وَالْخَبَائِثِ.', count: 1, source: 'رواه البخاري، 1/ 45، ومسلم، 1/ 283.' },
+                    { label: 'دعاء الخروج من الخلاء', text: 'غُفْرَانَكَ.', count: 1, source: 'رواه أصحاب السنن إلا النسائي، وصححه الألباني.' }
+                ]
+            },
+            misc_clothes: {
+                title: 'أذكار لبس الثوب وخلعه',
+                items: [
+                    { label: 'دعاء لبس الثوب', text: 'الْحَمْدُ لِلَّهِ الَّذِي كَسَانِي هَذَا (الثَّوْبَ) وَرَزَقَنِيهِ مِنْ غَيْرِ حَوْلٍ مِنِّي وَلَا قُوَّةٍ.', count: 1, source: 'رواه أهل السنن إلا النسائي، وحسنه الألباني.' },
+                    { label: 'دعاء لبس الثوب الجديد', text: 'اللَّهُمَّ لَكَ الْحَمْدُ أَنْتَ كَسَوْتَنِيهِ، أَسْأَلُكَ مِنْ خَيْرِهِ وَخَيْرِ مَا صُنِعَ لَهُ، وَأَعُوذُ بِكَ مِنْ شَرِّهِ وَشَرِّ مَا صُنِعَ لَهُ.', count: 1, source: 'رواه أبو داود، والترمذي، والبغوي، وصححه الألباني.' },
+                    { label: 'عند خلع الثوب', text: 'بِسْمِ اللهِ.', count: 1, source: 'رواه الترمذي، 2/ 505، وصححه الألباني.' }
+                ]
+            },
+            misc_wudu: {
+                title: 'أذكار الوضوء',
+                items: [
+                    { label: 'قبل الوضوء', text: 'بِسْمِ اللهِ.', count: 1, source: 'رواه أبو داود، وابن ماجه، وأحمد، وصححه الألباني.' },
+                    { label: 'بعد الفراغ من الوضوء', text: 'أَشْهَدُ أَنْ لاَ إِلَهَ إِلاَّ اللهُ وَحْدَهُ لاَ شَرِيكَ لَهُ وَأَشْهَدُ أَنَّ مُحَمَّداً عَبْدُهُ وَرَسُولُهُ.', count: 1, source: 'رواه مسلم، 1/ 209.' },
+                    { label: 'بعد الوضوء', text: 'اللَّهُمَّ اجْعَلْنِي مِنَ التَّوَّابِينَ وَاجْعَلْنِي مِنَ الْمُتَطَهِّرِينَ.', count: 1, source: 'رواه الترمذي، 1/ 78، وصححه الألباني.' },
+                    { label: 'كفارة المجلس بعد الوضوء', text: 'سُبْحَانَكَ اللَّهُمَّ وَبِحَمْدِكَ، أَشْهَدُ أَنْ لاَ إِلَهَ إِلاَّ أَنْتَ، أَسْتَغْفِرُكَ وَأَتُوبُ إِلَيْكَ.', count: 1, source: 'رواه النسائي في عمل اليوم والليلة، ص 173، وصححه الألباني.' }
+                ]
+            },
+            misc_home: {
+                title: 'أذكار دخول المنزل والخروج منه',
+                items: [
+                    { label: 'عند الخروج من المنزل', text: 'بِسْمِ اللهِ، تَوَكَّلْتُ عَلَى اللهِ، وَلَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللهِ.', count: 1, source: 'رواه أبو داود، 4/ 325، والترمذي، 5/ 490، وصححه الألباني.' },
+                    { label: 'عند دخول المنزل', text: 'بِسْمِ اللهِ وَلَجْنَا، وَبِسْمِ اللهِ خَرَجْنَا، وَعَلَى رَبِّنَا تَوَكَّلْنَا، ثُمَّ لِيُسَلِّمْ عَلَى أَهْلِهِ.', count: 1, source: 'رواه أبو داود، 4/ 325.' }
+                ]
+            },
+            misc_mosque: {
+                title: 'أذكار دخول المسجد والخروج منه',
+                items: [
+                    { label: 'عند دخول المسجد', text: 'بِسْمِ اللهِ، وَالصَّلَاةُ وَالسَّلَامُ عَلَى رَسُولِ اللهِ، اللَّهُمَّ افْتَحْ لِي أَبْوَابَ رَحْمَتِكَ.', count: 1, source: 'رواه مسلم، 1/ 494، وابن السني، وأبو داود.' },
+                    { label: 'عند الخروج من المسجد', text: 'بِسْمِ اللهِ، وَالصَّلَاةُ وَالسَّلَامُ عَلَى رَسُولِ اللهِ، اللَّهُمَّ إِنِّي أَسْأَلُكَ مِنْ فَضْلِكَ، اللَّهُمَّ اعْصِمْنِي مِنَ الشَّيْطَانِ الرَّجِيمِ.', count: 1, source: 'رواه مسلم، 1/ 494، وابن ماجه، 1/ 254.' }
+                ]
+            },
+            misc_walk_mosque: {
+                title: 'دعاء الذهاب إلى المسجد',
+                items: [
+                    { label: 'في الطريق إلى المسجد', text: 'اللَّهُمَّ اجْعَلْ فِي قَلْبِي نُوراً، وَفِي لِسَانِي نُوراً، وَفِي سَمْعِي نُوراً، وَفِي بَصَرِي نُوراً، وَمِنْ فَوْقِي نُوراً، وَمِنْ تَحْتِي نُوراً، وَعَنْ يَمِينِي نُوراً، وَعَنْ شِمَالِي نُوراً، وَمِنْ أَمَامِي نُوراً، وَمِنْ خَلْفِي نُوراً، وَاجْعَلْ فِي نَفْسِي نُوراً، وَأَعْظِمْ لِي نُوراً.', count: 1, source: 'رواه البخاري مع الفتح، 11/ 116، ومسلم، 1/ 526.' }
+                ]
+            },
+            misc_food: {
+                title: 'أذكار الأكل والشرب',
+                items: [
+                    { label: 'قبل الطعام والشراب', text: 'بِسْمِ اللهِ. (وإن نسي في أوله فليقل: بِسْمِ اللهِ أَوَّلَهُ وَآخِرَهُ).', count: 1, source: 'رواه أبو داود، 3/ 347، والترمذي، 4/ 288، وصححه الألباني.' },
+                    { label: 'بعد الفراغ من الطعام', text: 'الْحَمْدُ لِلَّهِ الَّذِي أَطْعَمَنِي هَذَا وَرَزَقَنِيهِ مِنْ غَيْرِ حَوْلٍ مِنِّي وَلَا قُوَّةٍ.', count: 1, source: 'رواه أصحاب السنن إلا النسائي، وحسنه الألباني.' }
+                ]
+            },
+            misc_ride: {
+                title: 'دعاء الركوب',
+                items: [
+                    { label: 'عند ركوب الدابة أو السيارة', text: 'بِسْمِ اللهِ، الْحَمْدُ لِلَّهِ، سُبْحَانَ الَّذِي سَخَّرَ لَنَا هَذَا وَمَا كُنَّا لَهُ مُقْرِنِينَ وَإِنَّا إِلَى رَبِّنَا لَمُنْقَلِبُونَ.', count: 1, source: 'رواه أبو داود، 3/ 34، والترمذي، 5/ 501.' },
+                    { label: 'تكملة الدعاء', text: 'الْحَمْدُ لِلَّهِ (3 مرات)، اللهُ أَكْبَرُ (3 مرات)، سُبْحَانَكَ اللَّهُمَّ إِنِّي ظَلَمْتُ نَفْسِي فَاغْفِرْ لِي، فَإِنَّهُ لَا يَغْفِرُ الذُّنُوبَ إِلَّا أَنْتَ.', count: 1, source: 'رواه أبو داود، 3/ 34، والترمذي، 5/ 501، وصححه الألباني.' }
+                ]
+            },
+            misc_sleep: {
+                title: 'أذكار قبل النوم',
+                items: [
+                    { label: 'عند وضع الجنب للنوم', text: 'بِاسْمِكَ اللَّهُمَّ أَمُوتُ وَأَحْيَا.', count: 1, source: 'رواه البخاري مع الفتح، 11/ 113، ومسلم، 4/ 2083.' },
+                    { label: 'التسبيح قبل النوم', text: 'سُبْحَانَ اللَّهِ (33)، وَالْحَمْدُ لِلَّهِ (33)، وَاللَّهُ أَكْبَرُ (34).', count: 1, source: 'رواه البخاري مع الفتح، 7/ 71، ومسلم، 4/ 2091.' },
+                    { label: 'آية الكرسي', text: 'اللَّهُ لَا إِلَهَ إِلَّا هُوَ الْحَيُّ الْقَيُّومُ لَا تَأْخُذُهُ سِنَةٌ وَلَا نَوْمٌ لَهُ مَا فِي السَّمَاوَاتِ وَمَا فِي الْأَرْضِ مَنْ ذَا الَّذِي يَشْفَعُ عِنْدَهُ إِلَّا بِإِذْنِهِ يَعْلَمُ مَا بَيْنَ أَيْدِيهِمْ وَمَا خَلْفَهُمْ وَلَا يُحِيطُونَ بِشَيْءٍ مِنْ عِلْمِهِ إِلَّا بِمَا شَاءَ وَسِعَ كُرْسِيُّهُ السَّمَاوَاتِ وَالْأَرْضَ وَلَا يَئُودُهُ حِفْظُهُمَا وَهُوَ الْعَلِيُّ الْعَظِيمُ.', count: 1, source: 'رواه البخاري مع الفتح، 4/ 487.' },
+                    { label: 'المعوذات (تقرأ ثلاث مرات مع النفث والمسح)', text: 'سورة الإخلاص، وسورة الفلق، وسورة الناس.', count: 3, source: 'رواه البخاري مع الفتح، 9/ 62، ومسلم، 4/ 1723.' }
+                ]
+            }
+        };
+
+        function buildMiscModals() {
+            const container = document.getElementById('misc-modals-container');
+            if (!container) return;
+
+            Object.entries(MISC_AZKAR_DATA).forEach(([id, data]) => {
+                const itemsHtml = data.items.map(item => `
+                    <div class="zekr">
+                        <div style="color: #38bdf8; font-size: 14px; font-weight: bold; margin-bottom: 6px;">${item.label}</div>
+                        ${item.text}
+                        <div class="inner-buttons">
+                            <button class="counter" data-start="${item.count}" type="button"><span>🔁</span> <span class="count-num">${item.count}</span> مرة</button>
+                        </div>
+                        <div class="zekr-source">الدليل: ${item.source}</div>
+                    </div>
+                `).join('');
+
+                const modal = document.createElement('div');
+                modal.className = 'modal-overlay';
+                modal.id = `modal-${id}`;
+                modal.innerHTML = `
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h3>📖 ${data.title}</h3>
+                            <button class="close-modal-btn" type="button">×</button>
+                        </div>
+                        <div class="modal-body">
+                            <h1 class="inner-title">${data.title}</h1>
+                            <div class="inner-progress-container"><div class="inner-progress-bar" data-role="bar">0%</div></div>
+                            ${itemsHtml}
+                            <div class="done-message" data-role="done">🤍 تقبل الله ذكرك وجعله في ميزان حسناتك</div>
+                            <button class="inner-reset-btn" data-role="reset" type="button">إعادة عد الأذكار</button>
+                        </div>
+                        <div class="modal-footer">
+                            <button class="action-btn cancel" type="button">إغلاق مؤقت</button>
+                            <button class="action-btn finish" data-target="${id}" type="button">اعتماد وإنهاء الذكر ✓</button>
+                        </div>
+                    </div>
+                `;
+                container.appendChild(modal);
+            });
+        }
+
+        // ================= تحديث شريط التقدم داخل النوافذ =================
+        function updateModalProgress(modal) {
+            const counters = modal.querySelectorAll('.counter');
+            let total = 0;
+            let done = 0;
+
+            counters.forEach(btn => {
+                const zekrCard = btn.closest('.zekr');
+                if (zekrCard && zekrCard.style.display === 'none') return;
+
+                const startVal = parseInt(btn.getAttribute('data-start'), 10) || 1;
+                const currentVal = btn.dataset.count !== undefined ? parseInt(btn.dataset.count, 10) : startVal;
+                total += startVal;
+                done += (startVal - currentVal);
+            });
+
+            const pct = total > 0 ? Math.round((done / total) * 100) : 0;
+            const bar = modal.querySelector('[data-role="bar"]');
+            if (bar) {
+                bar.style.width = `${pct}%`;
+                bar.textContent = `${pct}%`;
+            }
+
+            const doneMsg = modal.querySelector('[data-role="done"]');
+            if (doneMsg) {
+                doneMsg.style.display = pct >= 100 ? 'block' : 'none';
+            }
+        }
+
+        // ================= إعادة ضبط جميع عدادات نافذة معينة =================
+        function resetModalCounters(modal) {
+            if (!modal) return;
+            const counters = modal.querySelectorAll('.counter');
+            counters.forEach(btn => {
+                const startVal = parseInt(btn.getAttribute('data-start'), 10) || 1;
+                btn.dataset.count = startVal;
+                btn.classList.remove('finished');
+                btn.disabled = false;
+
+                const numSpan = btn.querySelector('.count-num');
+                if (numSpan) {
+                    numSpan.textContent = startVal;
+                }
+            });
+
+            const bar = modal.querySelector('[data-role="bar"]');
+            if (bar) {
+                bar.style.width = '0%';
+                bar.textContent = '0%';
+            }
+
+            const doneMsg = modal.querySelector('[data-role="done"]');
+            if (doneMsg) {
+                doneMsg.style.display = 'none';
+            }
+
+            const dateKey = formatDateKey(currentDate);
+            const dayData = getDayData(dateKey);
+            const storageKey = getCounterStorageKey(modal);
+            delete dayData.counters[storageKey];
+            saveDayData(dateKey, dayData);
+        }
+
+        // ================= تحديث الواجهة الرئيسية وسجل الأسبوع =================
+        function renderDay() {
+            const key = formatDateKey(currentDate);
+            const dayData = getDayData(key);
+
+            document.getElementById('main-date-display').textContent = formatArabicDate(currentDate);
+            document.getElementById('dropdown-date-text').textContent = key;
+            document.getElementById('custom-date-picker').value = key;
+
+            let totalPoints = 0;
+            let earnedPoints = 0;
+
+            document.querySelectorAll('.task-card').forEach(card => {
+                const id = card.dataset.id;
+                const pts = parseInt(card.dataset.points, 10) || 0;
+                totalPoints += pts;
+
+                if (dayData.tasks[id]) {
+                    card.classList.add('completed');
+                    earnedPoints += pts;
+                } else {
+                    card.classList.remove('completed');
+                }
+            });
+
+            const pct = totalPoints > 0 ? Math.round((earnedPoints / totalPoints) * 100) : 0;
+            document.getElementById('main-points-text').textContent = `${earnedPoints} / ${totalPoints}`;
+            document.getElementById('main-progress-text').textContent = `${pct}%`;
+            document.getElementById('main-progress-bar').style.width = `${pct}%`;
+
+            for (let i = 1; i <= 4; i++) {
+                const textarea = document.getElementById(`note-${i}`);
+                if (textarea) textarea.value = dayData.notes[`note-${i}`] || '';
+            }
+
+            renderWeekHistory(totalPoints);
+        }
+
+        function renderWeekHistory(totalPoints) {
+            const container = document.getElementById('history-list-container');
+            container.innerHTML = '';
+
+            const dayOfWeek = currentDate.getDay();
+            const diffToSaturday = (dayOfWeek + 1) % 7;
+            const saturday = new Date(currentDate);
+            saturday.setDate(currentDate.getDate() - diffToSaturday);
+
+            const todayKey = formatDateKey(new Date());
+            const allData = loadAllData();
+
+            for (let i = 0; i < 7; i++) {
+                const d = new Date(saturday);
+                d.setDate(saturday.getDate() + i);
+                const dKey = formatDateKey(d);
+                const dData = allData[dKey] || { tasks: {} };
+
+                let earned = 0;
+                document.querySelectorAll('.task-card').forEach(card => {
+                    if (dData.tasks[card.dataset.id]) {
+                        earned += parseInt(card.dataset.points, 10) || 0;
+                    }
+                });
+
+                const pct = totalPoints > 0 ? Math.round((earned / totalPoints) * 100) : 0;
+
+                const item = document.createElement('div');
+                item.className = 'history-item' + (dKey === todayKey ? ' is-today' : '');
+                item.innerHTML = `
+                    <div class="history-date">${d.toLocaleDateString('ar-EG', { weekday: 'long', day: 'numeric', month: 'short' })}</div>
+                    <div class="history-bar-bg"><div class="history-bar-fill" style="width: ${pct}%;"></div></div>
+                    <div class="history-pct">${pct}% (${earned}/${totalPoints})</div>
+                `;
+                item.addEventListener('click', () => {
+                    currentDate = d;
+                    renderDay();
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                });
+                container.appendChild(item);
+            }
+        }
+
+        // ================= الأحداث التفاعلية (Event Delegation) =================
+        document.addEventListener('click', (e) => {
+            const counterBtn = e.target.closest('.counter');
+            if (counterBtn) {
+                const startVal = parseInt(counterBtn.getAttribute('data-start'), 10) || 1;
+                let count = counterBtn.dataset.count !== undefined ? parseInt(counterBtn.dataset.count, 10) : startVal;
+
+                if (count > 0) {
+                    count--;
+                    counterBtn.dataset.count = count;
+                    const numSpan = counterBtn.querySelector('.count-num');
+                    if (numSpan) numSpan.textContent = count;
+
+                    if (count === 0) {
+                        counterBtn.classList.add('finished');
+                        counterBtn.disabled = true;
+                    }
+
+                    const modal = counterBtn.closest('.modal-overlay');
+                    if (modal) {
+                        updateModalProgress(modal);
+                        saveModalCounters(modal);
+                    }
+                }
+                return;
+            }
+
+            const resetBtn = e.target.closest('.inner-reset-btn, [data-role="reset"]');
+            if (resetBtn) {
+                const modal = resetBtn.closest('.modal-overlay');
+                resetModalCounters(modal);
+                return;
+            }
+
+            if (e.target.closest('.close-modal-btn') || e.target.closest('.action-btn.cancel')) {
+                const modal = e.target.closest('.modal-overlay');
+                if (modal) modal.classList.remove('active');
+                return;
+            }
+            if (e.target.classList.contains('modal-overlay')) {
+                e.target.classList.remove('active');
+                return;
+            }
+
+            const finishBtn = e.target.closest('.action-btn.finish');
+            if (finishBtn) {
+                const targetId = finishBtn.getAttribute('data-target') || activeAfterPrayerTaskId;
+                if (targetId) {
+                    const key = formatDateKey(currentDate);
+                    const dayData = getDayData(key);
+                    dayData.tasks[targetId] = true;
+                    saveDayData(key, dayData);
+                    renderDay();
+                }
+                const modal = finishBtn.closest('.modal-overlay');
+                if (modal) modal.classList.remove('active');
+                return;
+            }
+        });
+
+        // ================= فتح البطاقات والنوافذ =================
+        document.querySelectorAll('.task-card').forEach(card => {
+            card.addEventListener('click', () => {
+                const id = card.dataset.id;
+                const hasPage = card.dataset.hasPage === 'true';
+                const prayer = card.dataset.prayer;
+
+                if (hasPage) {
+                    if (prayer) {
+                        activeAfterPrayerTaskId = id;
+                        const modal = document.getElementById('modal-shared_azkar_after_prayer');
+                        const prayerNames = {
+                            fajr: 'الفجر',
+                            dhuhr: 'الظهر',
+                            asr: 'العصر',
+                            maghrib: 'المغرب',
+                            isha: 'العشاء'
+                        };
+                        const name = prayerNames[prayer] || '';
+                        document.getElementById('azkarAfterPrayerHeaderTitle').textContent = `📖 أذكار بعد صلاة ${name}`;
+                        document.getElementById('azkarAfterPrayerMainTitle').textContent = `أذكار بعد صلاة ${name}`;
+                        document.getElementById('afterPrayerFinishBtn').setAttribute('data-target', id);
+
+                        const isFajrOrMaghrib = prayer === 'fajr' || prayer === 'maghrib';
+                        const muawizatBtn = document.getElementById('counter-muawizat');
+                        muawizatBtn.setAttribute('data-start', isFajrOrMaghrib ? '3' : '1');
+
+                        const extraZekr = document.getElementById('zekr-after-fajr-maghrib');
+                        extraZekr.style.display = isFajrOrMaghrib ? 'block' : 'none';
+
+                        loadModalCounters(modal);
+                        modal.classList.add('active');
+                    } else {
+                        const modal = document.getElementById(`modal-${id}`);
+                        if (modal) {
+                            loadModalCounters(modal);
+                            modal.classList.add('active');
+                        }
+                    }
+                } else {
+                    const key = formatDateKey(currentDate);
+                    const dayData = getDayData(key);
+                    dayData.tasks[id] = !dayData.tasks[id];
+                    saveDayData(key, dayData);
+                    renderDay();
+                }
+            });
+        });
+
+        // ================= حفظ الملاحظات تلقائياً =================
+        for (let i = 1; i <= 4; i++) {
+            const textarea = document.getElementById(`note-${i}`);
+            textarea.addEventListener('input', () => {
+                const key = formatDateKey(currentDate);
+                const dayData = getDayData(key);
+                dayData.notes[`note-${i}`] = textarea.value;
+                saveDayData(key, dayData);
+            });
+        }
+
+        // ================= قائمة التنقل بين الأيام =================
+        const dateMenu = document.getElementById('date-menu');
+        document.getElementById('toggle-menu-btn').addEventListener('click', (e) => {
+            e.stopPropagation();
+            dateMenu.classList.toggle('show');
+        });
+        document.addEventListener('click', (e) => {
+            if (!e.target.closest('.date-container')) {
+                dateMenu.classList.remove('show');
+            }
+        });
+
+        document.getElementById('btn-next-day').addEventListener('click', () => {
+            currentDate.setDate(currentDate.getDate() + 1);
+            dateMenu.classList.remove('show');
+            renderDay();
+        });
+        document.getElementById('btn-prev-day').addEventListener('click', () => {
+            currentDate.setDate(currentDate.getDate() - 1);
+            dateMenu.classList.remove('show');
+            renderDay();
+        });
+        document.getElementById('btn-today').addEventListener('click', () => {
+            currentDate = new Date();
+            dateMenu.classList.remove('show');
+            renderDay();
+        });
+        document.getElementById('custom-date-picker').addEventListener('change', (e) => {
+            if (e.target.value) {
+                const [y, m, d] = e.target.value.split('-').map(Number);
+                currentDate = new Date(y, m - 1, d);
+                dateMenu.classList.remove('show');
+                renderDay();
+            }
+        });
+
+        // ================= زر طباعة اليوم المفتوح =================
+        document.getElementById('btn-print-day').addEventListener('click', () => {
+            window.print();
+        });
+
+        // ================= التشغيل الأولي =================
+        buildSabahMasaModal('modal-fajr_azkar_sabah', 'sabah');
+        buildSabahMasaModal('modal-asr_azkar_masa', 'masa');
+        buildMiscModals();
+        renderDay();
+    </script>
+</body>
+</html>
